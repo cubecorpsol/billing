@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Spotless Incorp – Chennimalai Billing</title>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <style>
+    :root{
+      --bg:#f4f7fb; --card:#fff; --text:#102133; --muted:#6b7a90;
+      --pri:#1366ff; --pri2:#0f54d4; --danger:#e74c3c; --ok:#17a34a;
+      --line:#dbe4ee; --soft:#eef4ff;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    .app{max-width:1100px;margin:0 auto;padding:14px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+    .brand h1{font-size:18px;line-height:1.2;margin:0}
+    .brand p{margin:3px 0 0;color:var(--muted);font-size:12px}
+    .pill{padding:8px 12px;border-radius:999px;background:#e8f0ff;color:#1149b7;font-size:12px;font-weight:700}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 20px rgba(16,33,51,.05);padding:14px;margin:12px 0}
+    .hidden{display:none !important}
+    .grid{display:grid;grid-template-columns:1fr;gap:12px}
+    @media(min-width:860px){ .grid-2{grid-template-columns:1fr 1fr} .grid-3{grid-template-columns:1.2fr .8fr .8fr} }
+    label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+    input,select,button,textarea{
+      width:100%;border:1px solid var(--line);border-radius:14px;padding:13px 14px;
+      font-size:16px;background:#fff;color:var(--text);outline:none
+    }
+    input:focus,select:focus,textarea:focus{border-color:#97b8ff;box-shadow:0 0 0 3px rgba(19,102,255,.12)}
+    .row{display:grid;grid-template-columns:1fr;gap:10px}
+    .row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .row-3{display:grid;grid-template-columns:1.2fr .6fr .6fr;gap:10px}
+    .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .btn{border:none;font-weight:700;cursor:pointer}
+    .primary{background:var(--pri);color:#fff}
+    .primary:active{background:var(--pri2)}
+    .secondary{background:#edf3ff;color:#123d93}
+    .danger{background:#fff1f0;color:var(--danger);border:1px solid #ffd7d3}
+    .success{background:var(--ok);color:#fff}
+    .small{padding:10px 12px;font-size:14px;border-radius:12px}
+    .meta{display:flex;flex-wrap:wrap;gap:8px}
+    .meta span{background:#f3f7fc;border:1px solid var(--line);padding:8px 10px;border-radius:12px;font-size:12px;color:#335}
+    .items{display:flex;flex-direction:column;gap:10px}
+    .item{
+      display:grid;grid-template-columns:1.5fr .7fr .7fr .4fr;gap:8px;align-items:end;
+      padding:10px;border:1px solid var(--line);border-radius:14px;background:#fcfdff
+    }
+    .item .mini label{font-size:11px}
+    .item .mini input,.item .mini select{padding:10px 10px;font-size:14px;border-radius:12px}
+    .totals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .totalbox{background:var(--soft);border:1px solid #d7e4ff;border-radius:16px;padding:12px}
+    .totalbox b{display:block;font-size:12px;color:#355;margin-bottom:6px}
+    .totalbox strong{font-size:20px}
+    .discountbox{border:1px dashed #9ebcff;background:#f8fbff;padding:12px;border-radius:16px;margin-top:10px}
+    .switcher{display:flex;gap:10px;flex-wrap:wrap}
+    .switcher button{width:auto}
+    .invoice{
+      background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;line-height:1.5
+    }
+    .inv-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
+    .inv-head h2{margin:0;font-size:18px}
+    .inv-head p{margin:2px 0;font-size:12px;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{border-bottom:1px solid #e7edf5;padding:8px 6px;text-align:left;vertical-align:top}
+    th{text-transform:uppercase;font-size:11px;color:var(--muted)}
+    .right{text-align:right}
+    .note{font-size:12px;color:var(--muted)}
+    .login-wrap{min-height:100vh;display:grid;place-items:center;padding:16px}
+    .login-card{width:100%;max-width:420px}
+    .login-card h2{margin:0 0 6px;font-size:24px}
+    .login-card p{margin:0 0 16px;color:var(--muted)}
+    .error{color:var(--danger);font-size:13px;margin-top:8px;min-height:18px}
+    @media print{
+      body{background:#fff}
+      .no-print{display:none !important}
+      .card{box-shadow:none;border:none}
+      .app{max-width:none;padding:0}
+      .invoice{border:none;padding:0}
+    }
+  </style>
+</head>
+<body>
+  <div id="loginView" class="login-wrap">
+    <div class="card login-card">
+      <h2>Spotless Incorp – Chennimalai</h2>
+      <p>Admin billing login</p>
+      <div class="grid">
+        <div>
+          <label>Username</label>
+          <input id="loginUser" autocomplete="username" placeholder="admin" />
+        </div>
+        <div>
+          <label>Password</label>
+          <input id="loginPass" type="password" autocomplete="current-password" placeholder="5635" />
+        </div>
+        <button class="btn primary" id="loginBtn">Login</button>
+        <div class="error" id="loginErr"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="appView" class="app hidden">
+    <div class="topbar no-print">
+      <div class="brand">
+        <h1>Spotless Incorp – Chennimalai</h1>
+        <p>Mobile-first billing system</p>
+      </div>
+      <div class="switcher">
+        <button class="btn secondary small" id="viewToggle">Web View</button>
+        <button class="btn danger small" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+
+    <div class="card no-print">
+      <div class="grid grid-2">
+        <div>
+          <label>Customer Name</label>
+          <input id="custName" placeholder="Enter customer name" />
+        </div>
+        <div>
+          <label>Mobile Number</label>
+          <input id="custMobile" inputmode="numeric" maxlength="15" placeholder="10-digit mobile number" />
+        </div>
+        <div>
+          <label>Location</label>
+          <input id="custLocation" placeholder="Enter location" />
+        </div>
+        <div>
+          <label>Timestamp</label>
+          <input id="billTimestamp" readonly />
+        </div>
+      </div>
+    </div>
+
+    <div class="card no-print">
+      <div class="topbar" style="margin:0 0 10px">
+        <div class="brand">
+          <h1 style="font-size:16px">Products</h1>
+          <p>Add multiple items and auto-calculate totals</p>
+        </div>
+        <button class="btn primary small" id="addItemBtn">+ Add Item</button>
+      </div>
+      <div id="items" class="items"></div>
+    </div>
+
+    <div class="card no-print">
+      <button class="btn secondary" id="toggleDiscountBtn">Apply Discount</button>
+      <div id="discountSection" class="discountbox hidden">
+        <div class="row-3">
+          <div>
+            <label>Discount Type</label>
+            <select id="discountType">
+              <option value="percent">Percentage (%)</option>
+              <option value="amount">Amount (₹)</option>
+            </select>
+          </div>
+          <div>
+            <label>Value</label>
+            <input id="discountValue" inputmode="decimal" placeholder="0" />
+          </div>
+          <div style="display:flex;align-items:end">
+            <button class="btn success" id="applyDiscountBtn" style="height:48px">Apply</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="totals">
+        <div class="totalbox"><b>Subtotal</b><strong id="subtotal">₹0.00</strong></div>
+        <div class="totalbox"><b>Discount</b><strong id="discountAmt">₹0.00</strong></div>
+        <div class="totalbox" style="grid-column:1 / -1"><b>Final Total</b><strong id="finalTotal">₹0.00</strong></div>
+      </div>
+      <div class="note" style="margin-top:10px">All calculations update instantly.</div>
+    </div>
+
+    <div class="card no-print">
+      <div class="btns">
+        <button class="btn primary" id="whatsappBtn">Share via WhatsApp</button>
+        <button class="btn secondary" id="copyBtn">Copy Bill</button>
+        <button class="btn secondary" id="pdfBtn">Download Bill</button>
+        <button class="btn secondary" id="printBtn">Print Bill</button>
+      </div>
+      <div class="btns" style="margin-top:10px">
+        <button class="btn danger" id="clearBtn">Clear Bill</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="invoice" id="invoice">
+        <div class="inv-head">
+          <div>
+            <h2>Spotless Incorp – Chennimalai</h2>
+            <p>Tax invoice / bill summary</p>
+          </div>
+          <div class="right">
+            <p><b>Date/Time:</b> <span id="invTimestamp"></span></p>
+            <p><b>Customer:</b> <span id="invCustomer"></span></p>
+            <p><b>Mobile:</b> <span id="invMobile"></span></p>
+            <p><b>Location:</b> <span id="invLocation"></span></p>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th class="right">Price</th>
+              <th class="right">Qty</th>
+              <th class="right">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="invoiceRows"></tbody>
+        </table>
+
+        <div style="margin-top:12px" class="right">
+          <p><b>Subtotal:</b> <span id="invSubtotal">₹0.00</span></p>
+          <p><b>Discount:</b> <span id="invDiscount">₹0.00</span></p>
+          <p><b>Final Total:</b> <strong id="invFinal">₹0.00</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_USER = "admin";
+    const ADMIN_PASS = "5635";
+    const STORE_KEY = "spotless_logged_in";
+    const products = [
+      ["Ultra Expert Detergent Liquid – 2kg", 340],
+      ["ULTRA MUSCLE Detergent Liquid – 3kg", 480],
+      ["Activate Powerful Drain Cleaner 1000ML", 220],
+      ["Ultra Expert Liquid Detergent 5 L", 620],
+      ["Impact Toilet Cleaner 1000ml", 160],
+      ["Max Pro Red Tile Cleaner 1000ml", 180],
+      ["Magnet Fabric Conditioner 500ml", 140],
+      ["Zero Stain 2Litre Heavy-Duty Tile Cleaner", 420],
+      ["Spotless Bubbles (5 Ltr) Soap Oil", 690],
+      ["Glitz Fabric Whitener 1000ml", 180],
+      ["Glow+ Floor Cleaner 1000ml", 160],
+      ["Shiner 500ml Glass & Mirror Cleaner", 120],
+      ["Supreme White Phenyl 1 Litre", 95],
+      ["Pure Handwash – Germ Protection & Soft Hands 500ml", 130],
+      ["BClear Septic Tank Cleaner", 260],
+      ["Chim Pro 500ml Chimney & Stove Cleaner", 150],
+      ["Bloom Car Wash Shampoo 1000ml", 200],
+      ["Coppex Brass & Copper Cleaner 200ml", 175]
+    ];
+
+    const els = {
+      loginView: document.getElementById("loginView"),
+      appView: document.getElementById("appView"),
+      loginUser: document.getElementById("loginUser"),
+      loginPass: document.getElementById("loginPass"),
+      loginBtn: document.getElementById("loginBtn"),
+      loginErr: document.getElementById("loginErr"),
+      logoutBtn: document.getElementById("logoutBtn"),
+      viewToggle: document.getElementById("viewToggle"),
+      items: document.getElementById("items"),
+      addItemBtn: document.getElementById("addItemBtn"),
+      toggleDiscountBtn: document.getElementById("toggleDiscountBtn"),
+      discountSection: document.getElementById("discountSection"),
+      discountType: document.getElementById("discountType"),
+      discountValue: document.getElementById("discountValue"),
+      applyDiscountBtn: document.getElementById("applyDiscountBtn"),
+      subtotal: document.getElementById("subtotal"),
+      discountAmt: document.getElementById("discountAmt"),
+      finalTotal: document.getElementById("finalTotal"),
+      custName: document.getElementById("custName"),
+      custMobile: document.getElementById("custMobile"),
+      custLocation: document.getElementById("custLocation"),
+      billTimestamp: document.getElementById("billTimestamp"),
+      invTimestamp: document.getElementById("invTimestamp"),
+      invCustomer: document.getElementById("invCustomer"),
+      invMobile: document.getElementById("invMobile"),
+      invLocation: document.getElementById("invLocation"),
+      invoiceRows: document.getElementById("invoiceRows"),
+      invSubtotal: document.getElementById("invSubtotal"),
+      invDiscount: document.getElementById("invDiscount"),
+      invFinal: document.getElementById("invFinal"),
+      whatsappBtn: document.getElementById("whatsappBtn"),
+      copyBtn: document.getElementById("copyBtn"),
+      pdfBtn: document.getElementById("pdfBtn"),
+      printBtn: document.getElementById("printBtn"),
+      clearBtn: document.getElementById("clearBtn")
+    };
+
+    let discount = { type: "percent", value: 0 };
+    let mobileView = true;
+
+    function nowString(){
+      return new Date().toLocaleString("en-IN", { dateStyle:"medium", timeStyle:"short" });
+    }
+
+    function money(n){ return "₹" + (Math.max(0, n || 0)).toFixed(2); }
+
+    function setLoggedIn(v){
+      localStorage.setItem(STORE_KEY, v ? "1" : "0");
+    }
+
+    function isLoggedIn(){
+      return localStorage.getItem(STORE_KEY) === "1";
+    }
+
+    function showApp(){
+      els.loginView.classList.add("hidden");
+      els.appView.classList.remove("hidden");
+      els.billTimestamp.value = nowString();
+      updateAll();
+    }
+
+    function showLogin(){
+      els.appView.classList.add("hidden");
+      els.loginView.classList.remove("hidden");
+      els.loginPass.value = "";
+      els.loginErr.textContent = "";
+    }
+
+    function login(){
+      const u = els.loginUser.value.trim();
+      const p = els.loginPass.value.trim();
+      if(u === ADMIN_USER && p === ADMIN_PASS){
+        setLoggedIn(true);
+        showApp();
+      }else{
+        els.loginErr.textContent = "Invalid username or password.";
+      }
+    }
+
+    function logout(){
+      setLoggedIn(false);
+      showLogin();
+    }
+
+    function productOptions(selected=""){
+      return products.map(([name, price]) => `<option value="${name}" data-price="${price}" ${name===selected?"selected":""}>${name}</option>`).join("");
+    }
+
+    function addItem(name="", price="", qty=1){
+      const row = document.createElement("div");
+      row.className = "item";
+      row.innerHTML = `
+        <div class="mini">
+          <label>Product</label>
+          <select class="prod">${productOptions(name)}</select>
+        </div>
+        <div class="mini">
+          <label>Price</label>
+          <input class="price" inputmode="decimal" value="${price}" />
+        </div>
+        <div class="mini">
+          <label>Qty</label>
+          <input class="qty" inputmode="numeric" value="${qty}" />
+        </div>
+        <button class="btn danger small remove" style="height:48px">X</button>
+      `;
+      els.items.appendChild(row);
+
+      const prod = row.querySelector(".prod");
+      const priceEl = row.querySelector(".price");
+      const qtyEl = row.querySelector(".qty");
+      const remove = row.querySelector(".remove");
+
+      prod.addEventListener("change", () => {
+        const opt = prod.selectedOptions[0];
+        priceEl.value = opt ? opt.dataset.price : "";
+        updateAll();
+      });
+      priceEl.addEventListener("input", updateAll);
+      qtyEl.addEventListener("input", updateAll);
+      remove.addEventListener("click", () => { row.remove(); updateAll(); });
+
+      updateAll();
+    }
+
+    function getItems(){
+      return [...els.items.querySelectorAll(".item")].map(row => {
+        const prod = row.querySelector(".prod");
+        const name = prod.value || "";
+        const price = parseFloat(row.querySelector(".price").value) || 0;
+        const qty = parseFloat(row.querySelector(".qty").value) || 0;
+        return { name, price, qty, amount: price * qty };
+      }).filter(i => i.name && i.qty > 0);
+    }
+
+    function calc(){
+      const items = getItems();
+      const subtotal = items.reduce((a,b)=>a+b.amount,0);
+      let disc = 0;
+      if(discount.type === "percent") disc = subtotal * (discount.value/100);
+      else disc = discount.value;
+      disc = Math.min(Math.max(0, disc), subtotal);
+      const final = subtotal - disc;
+      return { items, subtotal, disc, final };
+    }
+
+    function updateInvoice(calcData){
+      const { items, subtotal, disc, final } = calcData;
+      els.subtotal.textContent = money(subtotal);
+      els.discountAmt.textContent = money(disc);
+      els.finalTotal.textContent = money(final);
+
+      els.invTimestamp.textContent = els.billTimestamp.value || nowString();
+      els.invCustomer.textContent = els.custName.value || "-";
+      els.invMobile.textContent = els.custMobile.value || "-";
+      els.invLocation.textContent = els.custLocation.value || "-";
+      els.invSubtotal.textContent = money(subtotal);
+      els.invDiscount.textContent = money(disc);
+      els.invFinal.textContent = money(final);
+
+      els.invoiceRows.innerHTML = items.length ? items.map(i => `
+        <tr>
+          <td>${i.name}</td>
+          <td class="right">${money(i.price)}</td>
+          <td class="right">${i.qty}</td>
+          <td class="right">${money(i.amount)}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="4" class="note">No items added.</td></tr>`;
+    }
+
+    function updateAll(){
+      els.billTimestamp.value = els.billTimestamp.value || nowString();
+      updateInvoice(calc());
+    }
+
+    function buildMessage(){
+      const c = calc();
+      const lines = [];
+      lines.push("Spotless Incorp – Chennimalai");
+      lines.push(`Date/Time: ${els.billTimestamp.value || nowString()}`);
+      lines.push(`Customer: ${els.custName.value || "-"}`);
+      lines.push(`Mobile: ${els.custMobile.value || "-"}`);
+      lines.push(`Location: ${els.custLocation.value || "-"}`);
+      lines.push("");
+      c.items.forEach((i, idx) => lines.push(`${idx+1}. ${i.name} | ${money(i.price)} x ${i.qty} = ${money(i.amount)}`));
+      lines.push("");
+      lines.push(`Subtotal: ${money(c.subtotal)}`);
+      lines.push(`Discount: ${money(c.disc)}`);
+      lines.push(`Final Total: ${money(c.final)}`);
+      return lines.join("\n");
+    }
+
+    async function copyBill(){
+      const text = buildMessage();
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          await navigator.clipboard.writeText(text);
+        }else{
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        alert("Bill copied to clipboard!");
+      }catch(e){
+        alert("Copy failed.");
+      }
+    }
+
+    function whatsappShare(){
+      const mobile = (els.custMobile.value || "").replace(/\D/g,"");
+      if(!mobile){
+        alert("Enter customer mobile number.");
+        return;
+      }
+      const msg = encodeURIComponent(buildMessage());
+      const link = `https://wa.me/${mobile}?text=${msg}`;
+      window.open(link, "_blank");
+    }
+
+    function downloadPDF(){
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const c = calc();
+      let y = 14;
+      doc.setFontSize(16);
+      doc.text("Spotless Incorp - Chennimalai", 14, y);
+      y += 8;
+      doc.setFontSize(10);
+      doc.text(`Date/Time: ${els.billTimestamp.value || nowString()}`, 14, y); y += 6;
+      doc.text(`Customer: ${els.custName.value || "-"}`, 14, y); y += 6;
+      doc.text(`Mobile: ${els.custMobile.value || "-"}`, 14, y); y += 6;
+      doc.text(`Location: ${els.custLocation.value || "-"}`, 14, y); y += 8;
+
+      doc.setFontSize(11);
+      doc.text("Item", 14, y);
+      doc.text("Price", 105, y);
+      doc.text("Qty", 145, y);
+      doc.text("Amount", 170, y);
+      y += 5;
+      doc.line(14, y, 196, y);
+      y += 6;
+
+      c.items.forEach(i => {
+        const lines = doc.splitTextToSize(i.name, 78);
+        doc.text(lines, 14, y);
+        doc.text(money(i.price), 105, y);
+        doc.text(String(i.qty), 145, y);
+        doc.text(money(i.amount), 170, y);
+        y += Math.max(6, lines.length * 5);
+        if(y > 272){ doc.addPage(); y = 14; }
+      });
+
+      y += 4;
+      doc.line(14, y, 196, y); y += 8;
+      doc.text(`Subtotal: ${money(c.subtotal)}`, 14, y); y += 6;
+      doc.text(`Discount: ${money(c.disc)}`, 14, y); y += 6;
+      doc.setFontSize(12);
+      doc.text(`Final Total: ${money(c.final)}`, 14, y);
+
+      doc.save(`Spotless_Bill_${Date.now()}.pdf`);
+    }
+
+    function printBill(){
+      window.print();
+    }
+
+    function clearBill(){
+      if(!confirm("Clear current bill?")) return;
+      els.items.innerHTML = "";
+      els.custName.value = "";
+      els.custMobile.value = "";
+      els.custLocation.value = "";
+      els.discountValue.value = "";
+      discount = { type:"percent", value:0 };
+      els.discountType.value = "percent";
+      els.discountSection.classList.add("hidden");
+      els.billTimestamp.value = nowString();
+      addItem();
+      updateAll();
+    }
+
+    function toggleView(){
+      mobileView = !mobileView;
+      document.body.style.zoom = mobileView ? "1" : "0.95";
+      els.viewToggle.textContent = mobileView ? "Web View" : "Mobile View";
+      if(!mobileView) document.querySelector(".app").style.maxWidth = "1400px";
+      else document.querySelector(".app").style.maxWidth = "1100px";
+    }
+
+    els.loginBtn.onclick = login;
+    els.logoutBtn.onclick = logout;
+    els.addItemBtn.onclick = () => addItem();
+    els.toggleDiscountBtn.onclick = () => els.discountSection.classList.toggle("hidden");
+    els.applyDiscountBtn.onclick = () => {
+      discount.type = els.discountType.value;
+      discount.value = parseFloat(els.discountValue.value) || 0;
+      updateAll();
+    };
+    els.discountType.onchange = () => { discount.type = els.discountType.value; updateAll(); };
+    els.discountValue.oninput = () => { discount.value = parseFloat(els.discountValue.value) || 0; updateAll(); };
+    els.whatsappBtn.onclick = whatsappShare;
+    els.copyBtn.onclick = copyBill;
+    els.pdfBtn.onclick = downloadPDF;
+    els.printBtn.onclick = printBill;
+    els.clearBtn.onclick = clearBill;
+    els.viewToggle.onclick = toggleView;
+
+    [els.custName, els.custMobile, els.custLocation].forEach(el => el.addEventListener("input", updateAll));
+    els.custMobile.addEventListener("input", () => {
+      els.custMobile.value = els.custMobile.value.replace(/\D/g,"");
+    });
+
+    if(isLoggedIn()) showApp(); else showLogin();
+    if(!els.items.children.length) addItem();
+  </script>
+</body>
+</html>
